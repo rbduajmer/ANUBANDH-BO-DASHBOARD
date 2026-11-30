@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajmer Region, Anubandh Dashboard</title>
+    
+    <!-- TailWind CSS & FontAwesome for icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PapaParse for high performance CSV parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    
+    <!-- SheetJS for sophisticated client-side Excel exporting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        /* Smooth Animated Theme Transitions */
+        *, *::before, *::after {
+            transition: background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        /* Premium Dark Glassmorphism Styles */
+        .theme-dark {
+            background: radial-gradient(circle at 50% 50%, #0d1220 0%, #05070f 100%);
+            color: #e2e8f0;
+        }
+        .theme-dark .glass-panel {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+        .theme-dark .glass-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.3) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.3);
+        }
+        .theme-dark .glass-card:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.15), inset 0 0 10px rgba(255, 255, 255, 0.02);
+        }
+        .theme-dark .text-gold { color: #ffd700; }
+        .theme-dark .btn-primary {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f1f5f9;
+        }
+        .theme-dark .btn-primary:hover {
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Premium Sunrise Theme Styles */
+        .theme-sunrise {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 50%, #fbe9e7 100%);
+            color: #3e2723;
+        }
+        .theme-sunrise .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(244, 143, 177, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(230, 81, 0, 0.1);
+        }
+        .theme-sunrise .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 243, 224, 0.6) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 183, 77, 0.4);
+            box-shadow: 0 4px 20px 0 rgba(230, 81, 0, 0.05);
+        }
+        .theme-sunrise .glass-card:hover {
+            border-color: #ff9100;
+            box-shadow: 0 0 15px rgba(255, 145, 0, 0.25);
+        }
+        .theme-sunrise .text-gold { color: #e65100; }
+        /* Keep bright-theme accent text readable on light surfaces. */
+        .theme-sunrise .text-emerald-400 { color: #047857; }
+        .theme-sunrise .text-rose-400 { color: #be123c; }
+        .theme-sunrise .text-sky-400 { color: #0369a1; }
+        .theme-sunrise .text-indigo-400 { color: #4338ca; }
+        .theme-sunrise .text-amber-400 { color: #b45309; }
+        .theme-sunrise [class~="hover:text-amber-400"]:hover { color: #9a3412; }
+        .theme-sunrise [class~="hover:text-emerald-400"]:hover { color: #065f46; }
+        .theme-sunrise [class~="hover:text-sky-400"]:hover { color: #075985; }
+        .theme-sunrise .glass-panel select {
+            color: #3e2723;
+            color-scheme: light;
+            background-color: rgba(255, 255, 255, 0.82);
+            border-color: rgba(230, 81, 0, 0.28);
+        }
+        .theme-sunrise .glass-panel select option {
+            color: #3e2723;
+            background-color: #fff8ef;
+        }
+        .theme-sunrise .glass-panel select:disabled { opacity: 0.8; }
+        .theme-sunrise .glass-panel label { color: #5d4037; opacity: 1; }
+        .theme-sunrise .btn-primary {
+            background: linear-gradient(135deg, #fffbf7 0%, #ffe0b2 100%);
+            border: 1px solid rgba(230, 81, 0, 0.2);
+            color: #4e342e;
+        }
+        .theme-sunrise .btn-primary:hover {
+            border-color: #ff9100;
+            box-shadow: 0 0 10px rgba(255, 145, 0, 0.3);
+        }
+
+        /* Premium Custom Scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        .theme-dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        .theme-dark ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+        .theme-sunrise ::-webkit-scrollbar-thumb { background: rgba(230, 81, 0, 0.15); border-radius: 4px; }
+        .theme-sunrise ::-webkit-scrollbar-thumb:hover { background: rgba(230, 81, 0, 0.3); }
+
+        /* Animation Keyframes */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .shimmer-bg {
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        .theme-sunrise .shimmer-bg {
+            background: linear-gradient(90deg, rgba(230,81,0,0) 0%, rgba(230,81,0,0.05) 50%, rgba(230,81,0,0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        /* Pivot Matrix Unified Row Headers */
+        .sticky-col-0 { position: sticky; left: 0; z-index: 10; }
+        .theme-dark .sticky-header { background: #0f172a; border-bottom: 2px solid rgba(255,255,255,0.1); }
+        .theme-sunrise .sticky-header { background: #ffe0b2; border-bottom: 2px solid rgba(230,81,0,0.2); }
+
+        .theme-dark .sticky-col-bg { background: #0c101d; }
+        .theme-sunrise .sticky-col-bg { background: #fff4e2; }
+
+        /* Smooth Tree Node Entrance Animation */
+        @keyframes fadeInNode {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .row-anim {
+            animation: fadeInNode 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="theme-dark min-h-screen font-sans antialiased overflow-x-hidden transition-colors duration-500" id="body-root">
+
+    <!-- Error/Offline HUD Banner -->
+    <div id="offline-banner" class="hidden fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-lg bg-red-600 text-white rounded-lg shadow-2xl p-4 flex items-center justify-between transition-all duration-300">
+        <div class="flex items-center space-x-3">
+            <i class="fas fa-exclamation-triangle text-xl animate-pulse"></i>
+            <div>
+                <p class="font-bold">Offline / Remote Server Error</p>
+                <p class="text-xs text-red-100">Displaying cached offline data. Attempting background reconnect...</p>
+            </div>
+        </div>
+        <button onclick="dismissOfflineBanner()" class="text-white hover:text-red-200">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Container wrapper -->
+    <div class="container mx-auto px-4 py-6 max-w-8xl">
+
+        <!-- Header Glass Panel -->
+        <header class="glass-panel rounded-2xl p-6 mb-8 flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden">
+            <div class="absolute inset-0 shimmer-bg opacity-30 pointer-events-none"></div>
+            <div class="flex items-center gap-4 relative z-10">
+                <img src="./india-post-logo.png" alt="India Post, Dak Seva Jan Seva" class="h-16 w-24 sm:h-20 sm:w-32 shrink-0 object-contain">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-black tracking-tight">
+                        अनुबंध शाखा डाकघर
+                    </h1>
+                    <p class="text-sm md:text-base opacity-80 font-semibold">Rajasthan Southern Region, Ajmer</p>
+                </div>
+            </div>
+
+            <!-- Dashboard Control Hub -->
+            <div class="flex flex-wrap items-center justify-end gap-4 relative z-10 w-full lg:w-auto">
+                
+                <!-- Silent Sync Telemetry -->
+                <div class="flex flex-col items-end text-right px-3 py-1.5 rounded-lg bg-black/10 dark:bg-white/5 border border-white/5">
+                    <div class="text-xs opacity-70 flex items-center gap-1.5">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        Refreshing in <span id="refresh-counter" class="font-bold text-emerald-400">60</span><span id="refresh-unit">s</span>
+                    </div>
+                    <div class="text-[11px] opacity-60">
+                        Last Synced: <span id="sync-timestamp" class="font-mono">--:--:--</span>
+                    </div>
+                </div>
+
+                <!-- Theme / Responsive View Mode Toggles -->
+                <div class="flex items-center bg-black/15 rounded-xl p-1 border border-white/10">
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-lg text-lg hover:bg-white/10 transition-all" title="Toggle Theme">
+                        <i id="theme-icon" class="fas fa-sun text-amber-400"></i>
+                    </button>
+                    <div class="h-6 w-[1px] bg-white/20 mx-1"></div>
+                    <button onclick="setViewMode('desktop')" id="btn-view-desktop" class="p-2.5 rounded-lg text-sm hover:bg-white/10 transition-all flex items-center gap-2 font-semibold" title="Desktop View">
+                        <i class="fas fa-desktop"></i> <span class="hidden md:inline">Desktop</span>
+                    </button>
+                    <button onclick="setViewMode('mobile')" id="btn-view-mobile" class="p-2.5 rounded-lg text-sm hover:bg-white/10 transition-all flex items-center gap-2 font-semibold" title="Mobile View">
+                        <i class="fas fa-mobile-alt"></i> <span class="hidden md:inline">Mobile</span>
+                    </button>
+                </div>
+
+                <button onclick="triggerRawDataDownload()" class="btn-primary flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all text-sm shadow-md" title="Download Excel sheet with raw data">
+                    <i class="fas fa-file-excel text-emerald-500 text-lg"></i>
+                    <span>Export Sheet</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Filter Section (Hierarchical Cascading Filters) -->
+        <section class="glass-panel rounded-2xl p-6 mb-8 relative">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-white/10 pb-3">
+                <i class="fas fa-filter text-gold text-lg"></i>
+                <h3 class="font-bold text-lg tracking-wide uppercase mr-auto">Office Filters</h3>
+                <button type="button" onclick="resetDashboardFilters()" class="btn-primary text-xs px-3 py-2 rounded-lg font-bold"><i class="fas fa-rotate-left mr-1"></i>Reset filters</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                
+                <!-- Division Select -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider opacity-70">1. Division</label>
+                    <select id="filter-division" onchange="onFilterChange('division')" class="w-full bg-slate-950/40 border border-white/15 rounded-xl p-3 outline-none text-sm font-semibold focus:border-amber-400 transition-all cursor-pointer">
+                        <option value="ALL">ALL Divisions</option>
+                    </select>
+                </div>
+
+                <!-- Subdivision Select -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider opacity-70">2. Sub-Division</label>
+                    <select id="filter-subdivision" onchange="onFilterChange('subdivision')" disabled class="w-full bg-slate-950/40 border border-white/15 rounded-xl p-3 outline-none text-sm font-semibold focus:border-amber-400 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        <option value="ALL">ALL Subdivisions</option>
+                    </select>
+                </div>
+
+                <!-- SO Name Select -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider opacity-70">3. SO Name</label>
+                    <select id="filter-so" onchange="onFilterChange('so')" disabled class="w-full bg-slate-950/40 border border-white/15 rounded-xl p-3 outline-none text-sm font-semibold focus:border-amber-400 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        <option value="ALL">ALL SO Names</option>
+                    </select>
+                </div>
+
+                <!-- BO Name Select -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider opacity-70">4. BO Name</label>
+                    <select id="filter-bo" onchange="onFilterChange('bo')" disabled class="w-full bg-slate-950/40 border border-white/15 rounded-xl p-3 outline-none text-sm font-semibold focus:border-amber-400 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        <option value="ALL">ALL BO Names</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider opacity-70">5. Reporting Period / Milestone</label>
+                    <select id="filter-milestone" onchange="onFilterChange('milestone')" class="w-full bg-slate-950/40 border border-white/15 rounded-xl p-3 outline-none text-sm font-semibold focus:border-amber-400 transition-all cursor-pointer">
+                        <option value="ALL">ALL Periods</option>
+                    </select>
+                </div>
+
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10">
+                <div id="filter-context" class="text-sm font-semibold">Loading dashboard dataâ€¦</div>
+                <div id="active-filter-chips" class="flex flex-wrap gap-2 mt-2" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- KPI Performance Grid Wrapper (Part A) -->
+        <main class="space-y-8">
+            
+            <!-- SECTION 1: WORK DONE KPI -->
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="h-8 w-2 bg-emerald-500 rounded-full shadow-lg shadow-emerald-500/50"></div>
+                    <h2 class="text-xl font-black tracking-wider uppercase flex items-center gap-2">
+                        <span>Work Done Performance</span>
+                        <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-bold">Live Aggregates</span>
+                    </h2>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" id="kpi-grid-done">
+                    <!-- Dynamic Work Done KPIs will be injected here -->
+                    <!-- Skeletons standard on load -->
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: WORK PENDING KPI -->
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="h-8 w-2 bg-rose-500 rounded-full shadow-lg shadow-rose-500/50"></div>
+                    <h2 class="text-xl font-black tracking-wider uppercase flex items-center gap-2">
+                        <span>Work Pending Backlog</span>
+                        <span class="text-xs bg-rose-500/10 text-rose-400 border border-rose-500/30 px-2.5 py-1 rounded-full font-bold">Unfinished Backlog</span>
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4" id="kpi-grid-pending">
+                    <!-- Dynamic Work Pending KPIs will be injected here -->
+                    <!-- Skeletons standard on load -->
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                    <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
+                </div>
+            </div>
+
+            <!-- PART B: MILESTONE MATRIX (PIVOT ENGINE) -->
+            <div class="glass-panel rounded-2xl p-6 overflow-hidden">
+            <div class="flex flex-col gap-4 mb-6 pb-4 border-b border-white/10">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 bg-indigo-500/20 rounded-lg border border-indigo-500/30 text-indigo-400 text-xl">
+                            <i class="fas fa-th"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-black tracking-wider uppercase">Interactive Milestone Matrix</h2>
+                            <p class="text-xs opacity-75">Interactive True Tree-View Pivot: Division â†’ Subdivision â†’ SO. Click cells to export matches.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <button onclick="expandAllPivotNodes()" class="btn-primary text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition-all">
+                            <i class="fas fa-expand-arrows-alt"></i> Expand All
+                        </button>
+                        <button onclick="collapseAllPivotNodes()" class="btn-primary text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition-all">
+                            <i class="fas fa-compress-arrows-alt"></i> Collapse All
+                        </button>
+                    </div>
+                </div>
+                <label class="relative block w-full lg:max-w-md">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
+                    <input id="office-search" type="search" placeholder="Search division, subdivision, SO or BOâ€¦" oninput="onOfficeSearchInput(this.value)" class="w-full rounded-xl border border-white/15 bg-black/15 py-3 pl-10 pr-10 text-sm outline-none focus:border-amber-400" aria-label="Search office hierarchy">
+                    <button type="button" onclick="clearOfficeSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100" aria-label="Clear office search">&times;</button>
+                </label>
+
+                <!-- Responsive Matrix Container -->
+                <div class="overflow-x-auto overflow-y-auto max-h-[600px] border border-white/10 rounded-xl" id="pivot-table-container">
+                    <!-- Matrix Table Injected dynamically -->
+                    <table class="w-full text-left border-collapse text-xs select-none" id="pivot-matrix-table">
+                        <thead class="sticky top-0 z-20" id="pivot-thead">
+                            <!-- Injected Header rows -->
+                        </thead>
+                        <tbody id="pivot-tbody">
+                            <tr>
+                                <td colspan="10" class="text-center py-12 opacity-50 font-bold">
+                                    <i class="fas fa-spinner animate-spin text-2xl mb-2 block"></i> Loading pivot data...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="mt-16 border-t border-white/10 pt-6 text-center text-xs opacity-60 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>Â© 2026 Ajmer Region. Anubandh Dashboard.</p>
+            <div class="flex items-center gap-3">
+                <a href="#" class="hover:text-amber-400 transition-colors">Documentation</a>
+                <span>â€¢</span>
+                <a href="#" class="hover:text-amber-400 transition-colors">Direct Google Sheet Access</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- SCRIPT LOGIC MODULES -->
+    <script>
+        // High-fidelity configuration constants
+        const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1ZfOZioSCEcB4iHfHH5jD9LDQO2oqqLlT92QlV3ISNY8/export?format=csv&gid=0";
+        const REFRESH_INTERVAL_SEC = 60;
+        
+        // App State Registry
+        let state = {
+            rawRows: [],          // Pure Parsed JSON objects from sheet
+            filteredRows: [],     // Active rows with filters applied
+            uniqueMilestones: [], // Unique sorted Milestones for Pivot Columns
+            hierarchy: {},        // Tree index cache representing Division->Subdiv->SO->BO
+            expandedNodes: new Set(), // Open path tokens for visual pivot table persistence
+            filters: {
+                division: "ALL",
+                subdivision: "ALL",
+                so: "ALL",
+                bo: "ALL",
+                milestone: "ALL"
+            },
+            officeSearch: "",
+            theme: "dark",       // Dark or Sunrise
+            viewMode: "desktop", // Desktop or Mobile
+            refreshTimer: REFRESH_INTERVAL_SEC,
+            isOffline: false,
+            initialLoadComplete: false
+        };
+        let dataSourceLabel = "Live Google Sheet";
+
+        // Header Names mapping matching Sheet schema exactly
+        const HEADERS = {
+            Division: "Name_of_Division",
+            SubDivision: "Sub_Division",
+            SO: "SO_Name",
+            BO: "BO_Name",
+            Milestone: "Milestone"
+        };
+
+        // Explicit list of numeric fields to prevent string/double aggregation errors
+        const NUMERIC_KEYS = [
+            "POSB_NetAddition", "TD_NetAddition", "SBPRM", "POSA_Linkage", 
+            "Aadhaar_Seeding", "CELC", "GI_Premium", "Mails_booking", 
+            "PLI", "RPLI", "Connections",
+            "Pending_POSB_NetAddition", "Pending_TD_NetAddition", "Pending_SBPRM", 
+            "Pending_Seeding_Linkage_CELC", "Pending_GI_Premium", 
+            "Pending_Mails_booking", "Pending_PLI", "Pending_RPLI"
+        ];
+
+        // Initialize App on Window Load
+        window.onload = async function() {
+            loadPreferences();
+            applyTheme();
+            applyViewModeUI();
+            await performDataRefresh();
+            
+            // Set intervals and timer engine
+            startRefreshTimer();
+        };
+
+        // Theme and Preference handlers
+        function loadPreferences() {
+            state.theme = localStorage.getItem("vr_theme") || "dark";
+            state.viewMode = localStorage.getItem("vr_viewMode") || "desktop";
+            state.officeSearch = localStorage.getItem("vr_office_search") || "";
+            document.getElementById("office-search").value = state.officeSearch;
+            
+            // Dropdown filters restoration
+            const storedFilters = localStorage.getItem("vr_filters");
+            if (storedFilters) {
+                try {
+                    state.filters = { ...state.filters, ...JSON.parse(storedFilters) };
+                } catch(e) {
+                    console.error("Failed restoring saved filters state", e);
+                }
+            }
+
+            // Pivot Table expansions preservation
+            const storedExpands = localStorage.getItem("vr_expanded_nodes");
+            if (storedExpands) {
+                try {
+                    state.expandedNodes = new Set(JSON.parse(storedExpands));
+                } catch(e) {
+                    console.error("Failed restoring pivot matrix states", e);
+                }
+            }
+        }
+
+        function savePreferences() {
+            localStorage.setItem("vr_theme", state.theme);
+            localStorage.setItem("vr_viewMode", state.viewMode);
+            localStorage.setItem("vr_filters", JSON.stringify(state.filters));
+            localStorage.setItem("vr_expanded_nodes", JSON.stringify(Array.from(state.expandedNodes)));
+            localStorage.setItem("vr_office_search", state.officeSearch);
+        }
+
+        function toggleTheme() {
+            state.theme = (state.theme === "dark") ? "sunrise" : "dark";
+            applyTheme();
+            savePreferences();
+        }
+
+        function applyTheme() {
+            const body = document.getElementById("body-root");
+            const icon = document.getElementById("theme-icon");
+            if (state.theme === "dark") {
+                body.className = "theme-dark min-h-screen font-sans antialiased overflow-x-hidden transition-colors duration-500";
+                icon.className = "fas fa-sun text-amber-400";
+            } else {
+                body.className = "theme-sunrise min-h-screen font-sans antialiased overflow-x-hidden transition-colors duration-500";
+                icon.className = "fas fa-moon text-indigo-700";
+            }
+        }
+
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            applyViewModeUI();
+            savePreferences();
+            renderDashboard(); // Re-render visuals instantly
+        }
+
+        function applyViewModeUI() {
+            const btnDesktop = document.getElementById("btn-view-desktop");
+            const btnMobile = document.getElementById("btn-view-mobile");
+            
+            if (state.viewMode === "desktop") {
+                btnDesktop.classList.add("bg-white/20", "border-white/20");
+                btnMobile.classList.remove("bg-white/20", "border-white/20");
+            } else {
+                btnMobile.classList.add("bg-white/20", "border-white/20");
+                btnDesktop.classList.remove("bg-white/20", "border-white/20");
+            }
+        }
+
+        // Silent Multi-Threading/Background Counter Engine
+        let refreshIntervalHandle = null;
+        function startRefreshTimer() {
+            if (refreshIntervalHandle) clearInterval(refreshIntervalHandle);
+            refreshIntervalHandle = setInterval(async () => {
+                const counter = document.getElementById("refresh-counter");
+                const unit = document.getElementById("refresh-unit");
+                unit.classList.remove("hidden");
+                state.refreshTimer--;
+                if (state.refreshTimer < 0) {
+                    state.refreshTimer = REFRESH_INTERVAL_SEC;
+                    await performDataRefresh();
+                }
+                counter.innerText = state.refreshTimer;
+            }, 1000);
+        }
+
+        // Remote fetch interface with fallback failover mechanism
+        async function performDataRefresh() {
+            try {
+                // Fetch direct exported CSV
+                const response = await fetch(SPREADSHEET_URL);
+                if (!response.ok) throw new Error("Server responded with standard fetch error status");
+                
+                const csvText = await response.text();
+                
+                // Parse CSV with PapaParse dynamically
+                Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: function(results) {
+                        if (results.data && results.data.length > 0) {
+                            dataSourceLabel = "Live Google Sheet";
+                            processRawData(results.data);
+                            state.isOffline = false;
+                            dismissOfflineHUD();
+                        } else {
+                            handleRefreshError("Encountered empty spreadsheet rows");
+                        }
+                    },
+                    error: function(err) {
+                        handleRefreshError(err);
+                    }
+                });
+            } catch (error) {
+                handleRefreshError(error);
+            }
+        }
+
+        function handleRefreshError(error) {
+            console.warn("Background fetch failed gracefully. Reconnecting...", error);
+            state.isOffline = true;
+            triggerOfflineHUD();
+            
+            // Try reading from cache if first load failed entirely
+            if (state.rawRows.length === 0) {
+                const cache = localStorage.getItem("vr_cached_rows");
+                if (cache) {
+                    try {
+                        dataSourceLabel = "Cached offline data";
+                        processRawData(JSON.parse(cache));
+                    } catch(e) {}
+                } else {
+                    dataSourceLabel = "Data unavailable";
+                    filterAndRender();
+                }
+            }
+        }
+
+        function triggerOfflineHUD() {
+            document.getElementById("offline-banner").classList.remove("hidden");
+        }
+
+        function dismissOfflineHUD() {
+            document.getElementById("offline-banner").classList.add("hidden");
+        }
+
+        function dismissOfflineBanner() {
+            dismissOfflineHUD();
+        }
+
+        // Process data pipelines
+        function processRawData(rows) {
+            // High-perf index mapping and cleansing
+            state.rawRows = rows.map(r => {
+                // Convert values cleanly to correct standard types
+                const clean = {};
+                for (let k in r) {
+                    const val = r[k] !== null && r[k] !== undefined ? String(r[k]).trim() : "";
+                    
+                    // Specific numeric parsing to ensure CELC, POSA_Linkage, etc., sum correctly exactly once
+                    if (NUMERIC_KEYS.includes(k)) {
+                        const parsedNum = Number(val.replace(/,/g, ''));
+                        clean[k] = Number.isFinite(parsedNum) ? parsedNum : 0;
+                    } else {
+                        clean[k] = val;
+                    }
+                }
+                return clean;
+            });
+
+            // Cache data in localstorage for offline boots
+            localStorage.setItem("vr_cached_rows", JSON.stringify(state.rawRows));
+
+            // Extract unique sorted Milestones for dynamic pivot columns
+            const milestonesSet = new Set();
+            state.rawRows.forEach(r => {
+                if (r[HEADERS.Milestone]) milestonesSet.add(r[HEADERS.Milestone]);
+            });
+            state.uniqueMilestones = Array.from(milestonesSet).sort();
+
+            // Build hierarchical tree cache representation
+            buildHierarchyIndex();
+
+            // Re-apply & validate cascading filter options
+            hydrateFilters();
+
+            // Set dynamic timestamps
+            const now = new Date();
+            document.getElementById("sync-timestamp").innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            // Final render pass
+            filterAndRender();
+        }
+
+        // Build hierarchical indexes dynamically to avoid traversing lists repeatedly
+        function buildHierarchyIndex() {
+            state.hierarchy = {};
+            state.rawRows.forEach(row => {
+                const div = row[HEADERS.Division];
+                const subdiv = row[HEADERS.SubDivision];
+                const so = row[HEADERS.SO];
+                const bo = row[HEADERS.BO];
+
+                if (!div) return;
+                if (!state.hierarchy[div]) state.hierarchy[div] = {};
+                if (!subdiv) return;
+                if (!state.hierarchy[div][subdiv]) state.hierarchy[div][subdiv] = {};
+                if (!so) return;
+                if (!state.hierarchy[div][subdiv][so]) state.hierarchy[div][subdiv][so] = new Set();
+                if (bo) {
+                    state.hierarchy[div][subdiv][so].add(bo);
+                }
+            });
+        }
+
+        // Populate and dynamic state transition of Cascading Filter Options
+        function hydrateFilters() {
+            const selDiv = document.getElementById("filter-division");
+            const selSub = document.getElementById("filter-subdivision");
+            const selSO = document.getElementById("filter-so");
+            const selBO = document.getElementById("filter-bo");
+            const selMilestone = document.getElementById("filter-milestone");
+
+            // Save old states
+            const oldDiv = state.filters.division;
+            const oldSub = state.filters.subdivision;
+            const oldSO = state.filters.so;
+            const oldBO = state.filters.bo;
+            const oldMilestone = state.filters.milestone || "ALL";
+
+            // 1. Divisions Populate
+            const divs = Object.keys(state.hierarchy).sort();
+            selDiv.innerHTML = `<option value="ALL">ALL Divisions</option>` + 
+                divs.map(d => `<option value="${d}" ${d === oldDiv ? 'selected' : ''}>${d}</option>`).join("");
+
+            // 2. Validate current filter state based on active selections
+            if (oldDiv === "ALL" || !state.hierarchy[oldDiv]) {
+                state.filters.subdivision = "ALL";
+                state.filters.so = "ALL";
+                state.filters.bo = "ALL";
+                selSub.disabled = true;
+                selSO.disabled = true;
+                selBO.disabled = true;
+                
+                selSub.innerHTML = `<option value="ALL">ALL Subdivisions</option>`;
+                selSO.innerHTML = `<option value="ALL">ALL SO Names</option>`;
+                selBO.innerHTML = `<option value="ALL">ALL BO Names</option>`;
+            } else {
+                // Division active, populate subdivisions
+                selSub.disabled = false;
+                const subdivs = Object.keys(state.hierarchy[oldDiv]).sort();
+                selSub.innerHTML = `<option value="ALL">ALL Subdivisions</option>` + 
+                    subdivs.map(s => `<option value="${s}" ${s === oldSub ? 'selected' : ''}>${s}</option>`).join("");
+
+                if (oldSub === "ALL" || !state.hierarchy[oldDiv][oldSub]) {
+                    state.filters.so = "ALL";
+                    state.filters.bo = "ALL";
+                    selSO.disabled = true;
+                    selBO.disabled = true;
+                    selSO.innerHTML = `<option value="ALL">ALL SO Names</option>`;
+                    selBO.innerHTML = `<option value="ALL">ALL BO Names</option>`;
+                } else {
+                    // Subdivision active, populate SOs
+                    selSO.disabled = false;
+                    const sos = Object.keys(state.hierarchy[oldDiv][oldSub]).sort();
+                    selSO.innerHTML = `<option value="ALL">ALL SO Names</option>` + 
+                        sos.map(s => `<option value="${s}" ${s === oldSO ? 'selected' : ''}>${s}</option>`).join("");
+
+                    if (oldSO === "ALL" || !state.hierarchy[oldDiv][oldSub][oldSO]) {
+                        state.filters.bo = "ALL";
+                        selBO.disabled = true;
+                        selBO.innerHTML = `<option value="ALL">ALL BO Names</option>`;
+                    } else {
+                        // SO active, populate BOs
+                        selBO.disabled = false;
+                        const bos = Array.from(state.hierarchy[oldDiv][oldSub][oldSO]).sort();
+                        selBO.innerHTML = `<option value="ALL">ALL BO Names</option>` + 
+                            bos.map(b => `<option value="${b}" ${b === oldBO ? 'selected' : ''}>${b}</option>`).join("");
+                    }
+                }
+            }
+
+            selMilestone.innerHTML = `<option value="ALL">ALL Periods</option>` +
+                state.uniqueMilestones.map(m => `<option value="${m}">${m}</option>`).join("");
+            state.filters.milestone = state.uniqueMilestones.includes(oldMilestone) ? oldMilestone : "ALL";
+            selMilestone.value = state.filters.milestone;
+            
+            savePreferences();
+        }
+
+        // Trigger filter cascades dynamically when selections occur
+        function onFilterChange(level) {
+            const selDiv = document.getElementById("filter-division").value;
+            const selSub = document.getElementById("filter-subdivision").value;
+            const selSO = document.getElementById("filter-so").value;
+            const selBO = document.getElementById("filter-bo").value;
+            const selMilestone = document.getElementById("filter-milestone").value;
+
+            if (level === 'division') {
+                state.filters.division = selDiv;
+                state.filters.subdivision = "ALL";
+                state.filters.so = "ALL";
+                state.filters.bo = "ALL";
+            } else if (level === 'subdivision') {
+                state.filters.subdivision = selSub;
+                state.filters.so = "ALL";
+                state.filters.bo = "ALL";
+            } else if (level === 'so') {
+                state.filters.so = selSO;
+                state.filters.bo = "ALL";
+            } else if (level === 'bo') {
+                state.filters.bo = selBO;
+            } else if (level === 'milestone') {
+                state.filters.milestone = selMilestone;
+            }
+
+            hydrateFilters();
+            filterAndRender();
+        }
+
+        function onOfficeSearchInput(value) {
+            state.officeSearch = value;
+            savePreferences();
+            filterAndRender();
+        }
+
+        function clearOfficeSearch() {
+            document.getElementById("office-search").value = "";
+            onOfficeSearchInput("");
+        }
+
+        function resetDashboardFilters() {
+            state.filters = { division: "ALL", subdivision: "ALL", so: "ALL", bo: "ALL", milestone: "ALL" };
+            state.officeSearch = "";
+            document.getElementById("office-search").value = "";
+            hydrateFilters();
+            savePreferences();
+            filterAndRender();
+        }
+
+        function clearActiveFilter(key) {
+            if (key === "search") {
+                state.officeSearch = "";
+                document.getElementById("office-search").value = "";
+            } else if (key === "division") {
+                state.filters = { division: "ALL", subdivision: "ALL", so: "ALL", bo: "ALL", milestone: state.filters.milestone };
+            } else if (key === "subdivision") {
+                state.filters.subdivision = "ALL";
+                state.filters.so = "ALL";
+                state.filters.bo = "ALL";
+            } else if (key === "so") {
+                state.filters.so = "ALL";
+                state.filters.bo = "ALL";
+            } else if (key === "bo") {
+                state.filters.bo = "ALL";
+            } else if (key === "milestone") {
+                state.filters.milestone = "ALL";
+            }
+            hydrateFilters();
+            savePreferences();
+            filterAndRender();
+        }
+
+        function renderFilterStatus() {
+            const context = document.getElementById("filter-context");
+            const chips = document.getElementById("active-filter-chips");
+            context.textContent = `${state.filteredRows.length.toLocaleString("en-IN")} of ${state.rawRows.length.toLocaleString("en-IN")} records Â· ${dataSourceLabel}`;
+            chips.replaceChildren();
+            const labels = { division: "Division", subdivision: "Sub-Division", so: "SO", bo: "BO", milestone: "Period" };
+            const active = Object.entries(state.filters)
+                .filter(([, value]) => value !== "ALL")
+                .map(([key, value]) => [key, `${labels[key]}: ${value}`]);
+            if (state.officeSearch.trim()) active.push(["search", `Search: ${state.officeSearch.trim()}`]);
+            active.forEach(([key, label]) => {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold hover:bg-amber-400/20";
+                chip.textContent = `${label} Ã—`;
+                chip.setAttribute("aria-label", `Clear ${label}`);
+                chip.onclick = () => clearActiveFilter(key);
+                chips.appendChild(chip);
+            });
+        }
+
+        // Main logical data reduction pass
+        function filterAndRender() {
+            const f = state.filters;
+            const query = state.officeSearch.trim().toLocaleLowerCase();
+            state.filteredRows = state.rawRows.filter(row => {
+                if (f.division !== "ALL" && row[HEADERS.Division] !== f.division) return false;
+                if (f.subdivision !== "ALL" && row[HEADERS.SubDivision] !== f.subdivision) return false;
+                if (f.so !== "ALL" && row[HEADERS.SO] !== f.so) return false;
+                if (f.bo !== "ALL" && row[HEADERS.BO] !== f.bo) return false;
+                if (f.milestone !== "ALL" && row[HEADERS.Milestone] !== f.milestone) return false;
+                if (query && ![HEADERS.Division, HEADERS.SubDivision, HEADERS.SO, HEADERS.BO]
+                    .some(header => String(row[header] || "").toLocaleLowerCase().includes(query))) return false;
+                return true;
+            });
+            renderFilterStatus();
+            renderDashboard();
+        }
+
+        // High Perf Composite Rendering Logic (Updates specific components with virtualized states)
+        function renderDashboard() {
+            // Save scroll positions safely
+            const container = document.getElementById("pivot-table-container");
+            const scrollTop = container ? container.scrollTop : 0;
+            const scrollLeft = container ? container.scrollLeft : 0;
+
+            renderKPICards();
+            renderPivotMatrixTable();
+
+            // Restore Scroll states securely after layout changes
+            if (container) {
+                container.scrollTop = scrollTop;
+                container.scrollLeft = scrollLeft;
+            }
+        }
+
+        // Numeric formatter utility
+        function formatVal(val) {
+            if (typeof val === 'number') {
+                return val.toLocaleString('en-IN');
+            }
+            return val || '0';
+        }
+
+        // Dynamic KPI rendering engines
+        function renderKPICards() {
+            const rows = state.filteredRows;
+            
+            // Work Done Accumulators
+            let metricsDone = {
+                POSB_NetAddition: 0,
+                TD_NetAddition: 0,
+                SBPRM: 0,
+                POSA_Linkage: 0,
+                Aadhaar_Seeding: 0,
+                CELC: 0,
+                GI_Premium: 0,
+                Mails_booking: 0,
+                PLI: 0,
+                RPLI: 0,
+                Connections: 0,
+                Milestone: "Aggregate"
+            };
+
+            // Work Pending Accumulators
+            let metricsPending = {
+                Pending_POSB_NetAddition: 0,
+                Pending_TD_NetAddition: 0,
+                Pending_SBPRM: 0,
+                Pending_Seeding_Linkage_CELC: 0,
+                Pending_GI_Premium: 0,
+                Pending_Mails_booking: 0,
+                Pending_PLI: 0,
+                Pending_RPLI: 0
+            };
+
+            // Compute summations instantly
+            rows.forEach(r => {
+                for (let k in metricsDone) {
+                    if (k !== "Milestone" && r[k] !== undefined) metricsDone[k] += r[k];
+                }
+                for (let k in metricsPending) {
+                    if (r[k] !== undefined) metricsPending[k] += r[k];
+                }
+            });
+
+            // Specific BO Milestone processing rule: Show actual milestone only when exactly one BO is selected
+            if (state.filters.milestone !== "ALL") {
+                metricsDone.Milestone = state.filters.milestone;
+            } else if (state.filters.bo !== "ALL") {
+                metricsDone.Milestone = (rows.length > 0) ? (rows[0][HEADERS.Milestone] || "None") : "None";
+            } else {
+                metricsDone.Milestone = "Aggregate";
+            }
+
+            // Definitions mapping metrics to icons & premium color gradients
+            const configDone = [
+                { key: "POSB_NetAddition", title: "POSB Net Addition", icon: "fa-folder-plus", col: "from-blue-600 via-indigo-600 to-indigo-800", shadow: "shadow-indigo-500/10" },
+                { key: "TD_NetAddition", title: "TD Net Addition", icon: "fa-calendar-check", col: "from-emerald-500 via-teal-600 to-teal-800", shadow: "shadow-emerald-500/10" },
+                { key: "SBPRM", title: "IPPB Premium", icon: "fa-piggy-bank", col: "from-purple-600 via-fuchsia-600 to-fuchsia-800", shadow: "shadow-fuchsia-500/10" },
+                { key: "POSA_Linkage", title: "POSA Linkage", icon: "fa-link", col: "from-amber-500 via-orange-600 to-orange-800", shadow: "shadow-orange-500/10" },
+                { key: "Aadhaar_Seeding", title: "Aadhaar Seeding", icon: "fa-id-card", col: "from-rose-500 via-pink-600 to-pink-800", shadow: "shadow-rose-500/10" },
+                { key: "CELC", title: "CELC Activities", icon: "fa-mobile-retro", col: "from-sky-500 via-cyan-600 to-cyan-800", shadow: "shadow-sky-500/10" },
+                { key: "GI_Premium", title: "GI Premium Realised", icon: "fa-hand-holding-dollar", col: "from-violet-600 via-purple-700 to-purple-900", shadow: "shadow-purple-600/10" },
+                { key: "Mails_booking", title: "Mails Booking Volume", icon: "fa-envelope-open-text", col: "from-cyan-600 via-sky-600 to-blue-700", shadow: "shadow-blue-500/10" },
+                { key: "PLI", title: "PLI Operations", icon: "fa-file-invoice-dollar", col: "from-fuchsia-600 via-pink-600 to-rose-700", shadow: "shadow-pink-500/10" },
+                { key: "RPLI", title: "RPLI Operations", icon: "fa-shield-heart", col: "from-teal-600 via-emerald-600 to-green-700", shadow: "shadow-green-500/10" },
+                { key: "Connections", title: "New Connections", icon: "fa-network-wired", col: "from-indigo-600 via-violet-600 to-fuchsia-700", shadow: "shadow-indigo-600/10" },
+                { key: "Milestone", title: "Milestone Attained", icon: "fa-trophy", col: "from-amber-600 via-yellow-500 to-orange-600", shadow: "shadow-yellow-500/20", literal: true }
+            ];
+
+            const configPending = [
+                { key: "Pending_POSB_NetAddition", title: "Pending POSB Net Add", icon: "fa-clock", col: "from-rose-600 to-pink-700", shadow: "shadow-rose-600/10" },
+                { key: "Pending_TD_NetAddition", title: "Pending TD Net Add", icon: "fa-hourglass-half", col: "from-orange-600 to-red-700", shadow: "shadow-orange-600/10" },
+                { key: "Pending_SBPRM", title: "Pending IPPB Premium", icon: "fa-circle-exclamation", col: "from-red-600 to-rose-700", shadow: "shadow-red-600/10" },
+                { key: "Pending_Seeding_Linkage_CELC", title: "Pending Seeding/CELC", icon: "fa-triangle-exclamation", col: "from-amber-600 to-orange-700", shadow: "shadow-orange-600/10" },
+                { key: "Pending_GI_Premium", title: "Pending GI Premium", icon: "fa-ban", col: "from-purple-600 to-violet-700", shadow: "shadow-purple-600/10" },
+                { key: "Pending_Mails_booking", title: "Pending Mails Booking", icon: "fa-folder-open", col: "from-cyan-600 to-sky-700", shadow: "shadow-sky-600/10" },
+                { key: "Pending_PLI", title: "Pending PLI", icon: "fa-circle-xmark", col: "from-indigo-600 to-blue-700", shadow: "shadow-indigo-600/10" },
+                { key: "Pending_RPLI", title: "Pending RPLI", icon: "fa-heart-crack", col: "from-teal-600 to-emerald-700", shadow: "shadow-emerald-600/10" }
+            ];
+
+            const pendingForDone = {
+                POSB_NetAddition: "Pending_POSB_NetAddition",
+                TD_NetAddition: "Pending_TD_NetAddition",
+                SBPRM: "Pending_SBPRM",
+                GI_Premium: "Pending_GI_Premium",
+                Mails_booking: "Pending_Mails_booking",
+                PLI: "Pending_PLI",
+                RPLI: "Pending_RPLI"
+            };
+
+            // Render Work Done Elements
+            const gridDone = document.getElementById("kpi-grid-done");
+            gridDone.innerHTML = configDone.map(c => {
+                const isLit = c.literal === true;
+                const valueRaw = metricsDone[c.key];
+                const displayVal = isLit ? valueRaw : formatVal(valueRaw);
+                const pendingKey = pendingForDone[c.key];
+                let progressMarkup = "";
+                if (pendingKey) {
+                    const hasPendingField = state.rawRows.some(row => Object.prototype.hasOwnProperty.call(row, pendingKey));
+                    if (hasPendingField) {
+                        const done = Math.max(0, Number(valueRaw) || 0);
+                        const pending = Math.max(0, Number(metricsPending[pendingKey]) || 0);
+                        const total = done + pending;
+                        const percent = total ? Math.round(done / total * 100) : 0;
+                        progressMarkup = `<div class="mt-3" title="Completed share is calculated as done divided by done plus pending"><div class="flex justify-between text-[10px] opacity-70 mb-1"><span>${total ? `${percent}% complete` : "No values recorded"}</span><span>${formatVal(pending)} pending</span></div><div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-emerald-400" style="width:${percent}%"></div></div></div>`;
+                    }
+                }
+                return `
+                    <div class="glass-card rounded-xl p-5 relative overflow-hidden flex flex-col justify-between transition-colors duration-200 shadow-md ${c.shadow}">
+                        <div class="absolute -right-3 -top-3 text-white/5 text-7xl font-black select-none pointer-events-none">
+                            <i class="fas ${c.icon}"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase font-black tracking-widest opacity-70">${c.title}</span>
+                            <div class="h-8 w-8 rounded-lg bg-gradient-to-br ${c.col} flex items-center justify-center text-white text-xs shadow-md">
+                                <i class="fas ${c.icon}"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-xl md:text-2xl font-black tracking-tight ${isLit ? 'text-sm font-semibold truncate block' : 'text-gold'}" title="${displayVal}">
+                                ${displayVal}
+                            </span>
+                            ${progressMarkup}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Render Work Pending Elements
+            const gridPending = document.getElementById("kpi-grid-pending");
+            gridPending.innerHTML = configPending.map(c => {
+                const valueRaw = metricsPending[c.key];
+                const displayVal = formatVal(valueRaw);
+                return `
+                    <div class="glass-card rounded-xl p-5 relative overflow-hidden flex flex-col justify-between transition-colors duration-200 shadow-md ${c.shadow}">
+                        <div class="absolute -right-3 -top-3 text-white/5 text-7xl font-black select-none pointer-events-none">
+                            <i class="fas ${c.icon}"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase font-black tracking-widest opacity-70">${c.title}</span>
+                            <div class="h-8 w-8 rounded-lg bg-gradient-to-br ${c.col} flex items-center justify-center text-white text-xs shadow-md">
+                                <i class="fas ${c.icon}"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-xl md:text-2xl font-black tracking-tight text-rose-500" title="${displayVal}">
+                                ${displayVal}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Expanded/Collapsed node control routines
+        function togglePivotNode(nodeId) {
+            if (state.expandedNodes.has(nodeId)) {
+                state.expandedNodes.delete(nodeId);
+            } else {
+                state.expandedNodes.add(nodeId);
+            }
+            savePreferences();
+            renderPivotMatrixTable();
+        }
+
+        function expandAllPivotNodes() {
+            // Find all unique hierarchical combinations
+            const nodes = new Set();
+            state.filteredRows.forEach(row => {
+                const d = row[HEADERS.Division];
+                const sd = row[HEADERS.SubDivision];
+                if (d) {
+                    nodes.add(d);
+                    if (sd) nodes.add(`${d}|${sd}`);
+                }
+            });
+            state.expandedNodes = nodes;
+            savePreferences();
+            renderPivotMatrixTable();
+        }
+
+        function collapseAllPivotNodes() {
+            state.expandedNodes.clear();
+            savePreferences();
+            renderPivotMatrixTable();
+        }
+
+        // Part B Dynamic Interactive Pivot Engine with true hierarchical tree UI
+        function renderPivotMatrixTable() {
+            const thead = document.getElementById("pivot-thead");
+            const tbody = document.getElementById("pivot-tbody");
+            const cols = state.filters.milestone === "ALL" ? state.uniqueMilestones : [state.filters.milestone];
+
+            // Generate Columns Header UI elements
+            let headerHTML = `
+                <tr class="sticky-header">
+                    <th class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 w-[300px] min-w-[300px] text-[10px] uppercase font-black tracking-wider">Office Hierarchy</th>
+            `;
+            cols.forEach(col => {
+                headerHTML += `<th class="p-3 text-center border-r border-white/10 text-[10px] uppercase font-black tracking-wider min-w-[100px] hover:bg-white/5 transition-colors cursor-pointer" onclick="exportPivotSlice('milestone', '${col}')" title="Click to export all records of milestone: ${col}">${col}</th>`;
+            });
+            headerHTML += `<th class="p-3 text-center text-gold text-[10px] uppercase font-black tracking-wider min-w-[100px] hover:bg-white/5 transition-colors cursor-pointer" onclick="exportPivotSlice('all')" title="Click to export all filtered records">TOTAL</th></tr>`;
+            thead.innerHTML = headerHTML;
+
+            if (!state.filteredRows.length) {
+                tbody.innerHTML = `<tr><td colspan="${cols.length + 2}" class="p-10 text-center opacity-70"><i class="fas fa-magnifying-glass mb-2 block text-xl"></i>No offices match these filters. Clear a filter or try another search.</td></tr>`;
+                return;
+            }
+
+            // Group filtered records to represent rollups recursively in JavaScript heap memory
+            const tree = {};
+            const totalRow = {}; // Column Totals accumulator
+            cols.forEach(c => totalRow[c] = 0);
+            let grandTotal = 0;
+
+            // Map each row to localized nodes
+            state.filteredRows.forEach(row => {
+                const d = row[HEADERS.Division] || "Unknown Division";
+                const sd = row[HEADERS.SubDivision] || "Unknown Subdivision";
+                const so = row[HEADERS.SO] || "Unknown SO";
+                const m = row[HEADERS.Milestone] || "";
+
+                if (!tree[d]) tree[d] = { count: 0, sub: {}, milestones: {} };
+                if (!tree[d].sub[sd]) tree[d].sub[sd] = { count: 0, so: {}, milestones: {} };
+                if (!tree[d].sub[sd].so[so]) tree[d].sub[sd].so[so] = { count: 0, milestones: {} };
+
+                if (m) {
+                    tree[d].milestones[m] = (tree[d].milestones[m] || 0) + 1;
+                    tree[d].sub[sd].milestones[m] = (tree[d].sub[sd].milestones[m] || 0) + 1;
+                    tree[d].sub[sd].so[so].milestones[m] = (tree[d].sub[sd].so[so].milestones[m] || 0) + 1;
+                    
+                    totalRow[m]++;
+                    grandTotal++;
+                }
+                tree[d].count++;
+                tree[d].sub[sd].count++;
+                tree[d].sub[sd].so[so].count++;
+            });
+
+            // Iterate tree components to create physical row structures
+            let bodyHTML = "";
+            const divs = Object.keys(tree).sort();
+
+            divs.forEach(d => {
+                const divNode = tree[d];
+                const divExpanded = state.expandedNodes.has(d);
+                const hasSub = Object.keys(divNode.sub).length > 0;
+                
+                // Division Row
+                bodyHTML += `
+                    <tr class="border-b border-white/5 hover:bg-white/5 transition-colors group">
+                        <td class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 font-bold flex items-center gap-2 cursor-pointer text-gold" onclick="togglePivotNode('${d}')">
+                            <span class="text-amber-500 font-mono text-[10px]">${divExpanded ? 'â–¼' : 'â–¶'}</span>
+                            <span class="truncate max-w-[220px]" title="${d}">${d}</span>
+                        </td>
+                `;
+                cols.forEach(col => {
+                    const count = divNode.milestones[col] || 0;
+                    bodyHTML += `<td class="p-3 text-center border-r border-white/5 font-semibold hover:bg-amber-500/10 hover:text-amber-400 transition-all cursor-pointer" onclick="exportPivotSlice('division_milestone', '${d}', '${col}')">${count || '-'}</td>`;
+                });
+                bodyHTML += `<td class="p-3 text-center font-black text-gold hover:bg-amber-500/15 cursor-pointer" onclick="exportPivotSlice('division', '${d}')">${divNode.count}</td></tr>`;
+
+                // Subdivisions expansion rendering block
+                if (divExpanded && hasSub) {
+                    const sds = Object.keys(divNode.sub).sort();
+                    sds.forEach(sd => {
+                        const subNode = divNode.sub[sd];
+                        const subKey = `${d}|${sd}`;
+                        const subExpanded = state.expandedNodes.has(subKey);
+                        const hasSO = Object.keys(subNode.so).length > 0;
+
+                        bodyHTML += `
+                            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors bg-white/5 row-anim">
+                                <td class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 font-bold flex items-center gap-2 cursor-pointer text-emerald-400 pl-8" onclick="togglePivotNode('${subKey}')">
+                                    <span class="text-emerald-500 font-mono text-[10px]">${subExpanded ? 'â–¼' : 'â–¶'}</span>
+                                    <span class="truncate max-w-[200px]" title="${sd}">${sd}</span>
+                                </td>
+                        `;
+                        cols.forEach(col => {
+                            const count = subNode.milestones[col] || 0;
+                            bodyHTML += `<td class="p-3 text-center border-r border-white/5 hover:bg-emerald-500/10 hover:text-emerald-400 transition-all cursor-pointer" onclick="exportPivotSlice('subdivision_milestone', '${d}|${sd}', '${col}')">${count || '-'}</td>`;
+                        });
+                        bodyHTML += `<td class="p-3 text-center font-bold text-emerald-400 hover:bg-emerald-500/15 cursor-pointer" onclick="exportPivotSlice('subdivision', '${d}|${sd}')">${subNode.count}</td></tr>`;
+
+                        // SO names rendering block
+                        if (subExpanded && hasSO) {
+                            const sos = Object.keys(subNode.so).sort();
+                            sos.forEach(so => {
+                                const soNode = subNode.so[so];
+                                bodyHTML += `
+                                    <tr class="border-b border-white/5 hover:bg-white/5 transition-colors bg-white/10 text-[11px] row-anim">
+                                        <td class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 font-medium text-sky-400 pl-14 truncate max-w-[240px]" title="${so}">
+                                            <span class="text-sky-500 mr-1.5">â€¢</span>
+                                            <span>${so}</span>
+                                        </td>
+                                `;
+                                cols.forEach(col => {
+                                    const count = soNode.milestones[col] || 0;
+                                    bodyHTML += `<td class="p-3 text-center border-r border-white/5 hover:bg-sky-500/10 hover:text-sky-400 transition-all cursor-pointer" onclick="exportPivotSlice('so_milestone', '${d}|${sd}|${so}', '${col}')">${count || '-'}</td>`;
+                                });
+                                bodyHTML += `<td class="p-3 text-center text-sky-400 hover:bg-sky-500/15 cursor-pointer" onclick="exportPivotSlice('so', '${d}|${sd}|${so}')">${soNode.count}</td></tr>`;
+                            });
+                        }
+                    });
+                }
+            });
+
+            // Master Bottom Total aggregation row
+            let totalRowHTML = `
+                <tr class="font-black bg-black/35 sticky-header">
+                    <td class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 text-gold uppercase text-[10px]">TOTAL</td>
+            `;
+            cols.forEach(col => {
+                totalRowHTML += `<td class="p-3 text-center border-r border-white/10 text-gold hover:bg-amber-500/10 cursor-pointer" onclick="exportPivotSlice('milestone', '${col}')">${totalRow[col] || 0}</td>`;
+            });
+            totalRowHTML += `<td class="p-3 text-center text-gold bg-amber-500/20 hover:bg-amber-500/30 cursor-pointer" onclick="exportPivotSlice('all')">${grandTotal}</td></tr>`;
+            
+            bodyHTML += totalRowHTML;
+            tbody.innerHTML = bodyHTML;
+        }
+
+        // Slice data in-memory dynamically based on interactions and dispatch as customized Excel binaries
+        function exportPivotSlice(type, param1, param2) {
+            let slice = [];
+            let fileName = "Ajmer_Filtered_Export";
+
+            if (type === 'all') {
+                slice = state.filteredRows;
+                fileName = "Ajmer_All_Filtered_Records";
+            } else if (type === 'milestone') {
+                const milestone = param1;
+                slice = state.filteredRows.filter(r => r[HEADERS.Milestone] === milestone);
+                fileName = `Ajmer_Milestone_${milestone}`;
+            } else if (type === 'division') {
+                const div = param1;
+                slice = state.filteredRows.filter(r => r[HEADERS.Division] === div);
+                fileName = `Ajmer_Division_${div}`;
+            } else if (type === 'division_milestone') {
+                const div = param1;
+                const m = param2;
+                slice = state.filteredRows.filter(r => r[HEADERS.Division] === div && r[HEADERS.Milestone] === m);
+                fileName = `Ajmer_Div_${div}_Milestone_${m}`;
+            } else if (type === 'subdivision') {
+                const [div, sd] = param1.split('|');
+                slice = state.filteredRows.filter(r => r[HEADERS.Division] === div && r[HEADERS.SubDivision] === sd);
+                fileName = `Ajmer_Subdiv_${sd}`;
+            } else if (type === 'subdivision_milestone') {
+                const [div, sd] = param1.split('|');
+                const m = param2;
+                slice = state.filteredRows.filter(r => r[HEADERS.Division] === div && r[HEADERS.SubDivision] === sd && r[HEADERS.Milestone] === m);
+                fileName = `Ajmer_Sub_${sd}_Milestone_${m}`;
+            } else if (type === 'so') {
+                const [div, sd, so] = param1.split('|');
+                slice = state.filteredRows.filter(r => r[HEADERS.Division] === div && r[HEADERS.SubDivision] === sd && r[HEADERS.SO] === so);
+                fileName = `Ajmer_SO_${so}`;
+            } else if (type === 'so_milestone') {
+                const [div, sd, so] = param1.split('|');
+                const m = param2;
+                slice = state.filteredRows.filter(r => r[HEADERS.Division] === div && r[HEADERS.SubDivision] === sd && r[HEADERS.SO] === so && r[HEADERS.Milestone] === m);
+                fileName = `Ajmer_SO_${so}_Milestone_${m}`;
+            }
+
+            if (slice.length === 0) {
+                alert("No matching records found to export.");
+                return;
+            }
+
+            triggerXLSXWriter(slice, fileName);
+        }
+
+        // Trigger download of complete unmodified Raw Data Sheet
+        function triggerRawDataDownload() {
+            triggerXLSXWriter(state.rawRows, "Ajmer_Region_Raw_Data");
+        }
+
+        // SheetJS dynamic client-side Excel workbook export engine
+        function triggerXLSXWriter(jsonData, baseName) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const formattedTime = `${year}${month}${day}_${hours}${minutes}`;
+
+            // Generate structured Sheet data
+            const worksheet = XLSX.utils.json_to_sheet(jsonData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Records");
+
+            // Auto-align Column Widths
+            const colWidths = [];
+            jsonData.forEach(row => {
+                Object.keys(row).forEach((key, colIndex) => {
+                    const cellVal = String(row[key] || "");
+                    const currentLen = Math.max(cellVal.length, key.length);
+                    colWidths[colIndex] = Math.max(colWidths[colIndex] || 10, currentLen);
+                });
+            });
+            worksheet["!cols"] = colWidths.map(w => ({ w: w + 3 }));
+
+            // Download file payload
+            const fileName = `${baseName}_${formattedTime}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+        }
+    </script>
+</body>
+</html>
