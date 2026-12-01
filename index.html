@@ -271,7 +271,7 @@
 
             </div>
             <div class="mt-4 pt-3 border-t border-white/10">
-                <div id="filter-context" class="text-sm font-semibold">Loading dashboard dataâ€¦</div>
+                <div id="filter-context" class="text-sm font-semibold">Loading dashboard data…</div>
                 <div id="active-filter-chips" class="flex flex-wrap gap-2 mt-2" aria-live="polite"></div>
             </div>
         </section>
@@ -290,8 +290,6 @@
                 </div>
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" id="kpi-grid-done">
-                    <!-- Dynamic Work Done KPIs will be injected here -->
-                    <!-- Skeletons standard on load -->
                     <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
                     <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
                     <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
@@ -312,8 +310,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4" id="kpi-grid-pending">
-                    <!-- Dynamic Work Pending KPIs will be injected here -->
-                    <!-- Skeletons standard on load -->
                     <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
                     <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
                     <div class="glass-card rounded-xl p-5 border border-white/10 animate-pulse h-32"></div>
@@ -321,60 +317,152 @@
                 </div>
             </div>
 
-            <!-- PART B: MILESTONE MATRIX (PIVOT ENGINE) -->
-            <div class="glass-panel rounded-2xl p-6 overflow-hidden">
-            <div class="flex flex-col gap-4 mb-6 pb-4 border-b border-white/10">
-                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <!-- SECTION 3: DIVISION & SUB-DIVISION RANKING BY AVERAGE CONNECTIONS -->
+            <section class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <div class="p-2.5 bg-indigo-500/20 rounded-lg border border-indigo-500/30 text-indigo-400 text-xl">
-                            <i class="fas fa-th"></i>
-                        </div>
+                        <div class="h-8 w-2 bg-amber-500 rounded-full shadow-lg shadow-amber-500/50"></div>
                         <div>
-                            <h2 class="text-xl font-black tracking-wider uppercase">Interactive Milestone Matrix</h2>
-                            <p class="text-xs opacity-75">Interactive True Tree-View Pivot: Division â†’ Subdivision â†’ SO. Click cells to export matches.</p>
+                            <h2 class="text-xl font-black tracking-wider uppercase flex items-center gap-2">
+                                <span>Average Connections Leaderboard</span>
+                                <span class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-full font-bold">Avg / BO</span>
+                            </h2>
+                            <p class="text-xs opacity-70">Ranked by Average Connections per BO/record (Total Connections &divide; Records). Click any row to filter.</p>
                         </div>
-                    </div>
-                    
-                    <div class="flex items-center gap-2">
-                        <button onclick="expandAllPivotNodes()" class="btn-primary text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition-all">
-                            <i class="fas fa-expand-arrows-alt"></i> Expand All
-                        </button>
-                        <button onclick="collapseAllPivotNodes()" class="btn-primary text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition-all">
-                            <i class="fas fa-compress-arrows-alt"></i> Collapse All
-                        </button>
                     </div>
                 </div>
-                <label class="relative block w-full lg:max-w-md">
-                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
-                    <input id="office-search" type="search" placeholder="Search division, subdivision, SO or BOâ€¦" oninput="onOfficeSearchInput(this.value)" class="w-full rounded-xl border border-white/15 bg-black/15 py-3 pl-10 pr-10 text-sm outline-none focus:border-amber-400" aria-label="Search office hierarchy">
-                    <button type="button" onclick="clearOfficeSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100" aria-label="Clear office search">&times;</button>
-                </label>
 
-                <!-- Responsive Matrix Container -->
-                <div class="overflow-x-auto overflow-y-auto max-h-[600px] border border-white/10 rounded-xl" id="pivot-table-container">
-                    <!-- Matrix Table Injected dynamically -->
-                    <table class="w-full text-left border-collapse text-xs select-none" id="pivot-matrix-table">
-                        <thead class="sticky top-0 z-20" id="pivot-thead">
-                            <!-- Injected Header rows -->
-                        </thead>
-                        <tbody id="pivot-tbody">
-                            <tr>
-                                <td colspan="10" class="text-center py-12 opacity-50 font-bold">
-                                    <i class="fas fa-spinner animate-spin text-2xl mb-2 block"></i> Loading pivot data...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Division Ranking Card -->
+                    <div class="glass-panel rounded-2xl p-6 flex flex-col">
+                        <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 bg-amber-500/20 rounded-lg border border-amber-500/30 text-amber-400">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-black text-base uppercase tracking-wide">Division-Wise Ranking</h3>
+                                    <p class="text-[11px] opacity-65" id="division-rank-subtitle">Calculating division averages...</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="exportRankingSheet('division')" class="btn-primary text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5" title="Export Division Ranking to Excel">
+                                <i class="fas fa-file-excel text-emerald-500"></i>
+                                <span>Export</span>
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto overflow-y-auto max-h-[420px] rounded-xl border border-white/10">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="sticky top-0 z-10 sticky-header">
+                                    <tr>
+                                        <th class="p-3 w-14 text-center text-[10px] uppercase font-black tracking-wider">Rank</th>
+                                        <th class="p-3 text-[10px] uppercase font-black tracking-wider">Division</th>
+                                        <th class="p-3 text-right text-[10px] uppercase font-black tracking-wider">BOs / Recs</th>
+                                        <th class="p-3 text-right text-[10px] uppercase font-black tracking-wider">Total Conn.</th>
+                                        <th class="p-3 text-right text-gold text-[10px] uppercase font-black tracking-wider">Avg Conn.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="division-ranking-tbody">
+                                    <tr>
+                                        <td colspan="5" class="p-8 text-center opacity-50 font-bold">Loading rankings...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Division Ranking Card -->
+                    <div class="glass-panel rounded-2xl p-6 flex flex-col">
+                        <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 bg-emerald-500/20 rounded-lg border border-emerald-500/30 text-emerald-400">
+                                    <i class="fas fa-medal"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-black text-base uppercase tracking-wide">Sub-Division-Wise Ranking</h3>
+                                    <p class="text-[11px] opacity-65" id="subdivision-rank-subtitle">Calculating sub-division averages...</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="exportRankingSheet('subdivision')" class="btn-primary text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5" title="Export Sub-Division Ranking to Excel">
+                                <i class="fas fa-file-excel text-emerald-500"></i>
+                                <span>Export</span>
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto overflow-y-auto max-h-[420px] rounded-xl border border-white/10">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="sticky top-0 z-10 sticky-header">
+                                    <tr>
+                                        <th class="p-3 w-14 text-center text-[10px] uppercase font-black tracking-wider">Rank</th>
+                                        <th class="p-3 text-[10px] uppercase font-black tracking-wider">Sub-Division</th>
+                                        <th class="p-3 text-right text-[10px] uppercase font-black tracking-wider">BOs / Recs</th>
+                                        <th class="p-3 text-right text-[10px] uppercase font-black tracking-wider">Total Conn.</th>
+                                        <th class="p-3 text-right text-emerald-400 text-[10px] uppercase font-black tracking-wider">Avg Conn.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subdivision-ranking-tbody">
+                                    <tr>
+                                        <td colspan="5" class="p-8 text-center opacity-50 font-bold">Loading rankings...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PART B: MILESTONE MATRIX (PIVOT ENGINE) -->
+            <div class="glass-panel rounded-2xl p-6 overflow-hidden">
+                <div class="flex flex-col gap-4 mb-6 pb-4 border-b border-white/10">
+                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 bg-indigo-500/20 rounded-lg border border-indigo-500/30 text-indigo-400 text-xl">
+                                <i class="fas fa-th"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-black tracking-wider uppercase">Interactive Milestone Matrix</h2>
+                                <p class="text-xs opacity-75">Interactive True Tree-View Pivot: Division &rarr; Subdivision &rarr; SO. Click cells to export matches.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-2">
+                            <button onclick="expandAllPivotNodes()" class="btn-primary text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition-all">
+                                <i class="fas fa-expand-arrows-alt"></i> Expand All
+                            </button>
+                            <button onclick="collapseAllPivotNodes()" class="btn-primary text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-1.5 transition-all">
+                                <i class="fas fa-compress-arrows-alt"></i> Collapse All
+                            </button>
+                        </div>
+                    </div>
+                    <label class="relative block w-full lg:max-w-md">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 opacity-50"></i>
+                        <input id="office-search" type="search" placeholder="Search division, subdivision, SO or BO…" oninput="onOfficeSearchInput(this.value)" class="w-full rounded-xl border border-white/15 bg-black/15 py-3 pl-10 pr-10 text-sm outline-none focus:border-amber-400" aria-label="Search office hierarchy">
+                        <button type="button" onclick="clearOfficeSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100" aria-label="Clear office search">&times;</button>
+                    </label>
+
+                    <!-- Responsive Matrix Container -->
+                    <div class="overflow-x-auto overflow-y-auto max-h-[600px] border border-white/10 rounded-xl" id="pivot-table-container">
+                        <table class="w-full text-left border-collapse text-xs select-none" id="pivot-matrix-table">
+                            <thead class="sticky top-0 z-20" id="pivot-thead"></thead>
+                            <tbody id="pivot-tbody">
+                                <tr>
+                                    <td colspan="10" class="text-center py-12 opacity-50 font-bold">
+                                        <i class="fas fa-spinner animate-spin text-2xl mb-2 block"></i> Loading pivot data...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
         </main>
 
         <footer class="mt-16 border-t border-white/10 pt-6 text-center text-xs opacity-60 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p>Â© 2026 Ajmer Region. Anubandh Dashboard.</p>
+            <p>&copy; 2026 Ajmer Region. Anubandh Dashboard.</p>
             <div class="flex items-center gap-3">
                 <a href="#" class="hover:text-amber-400 transition-colors">Documentation</a>
-                <span>â€¢</span>
+                <span>&bull;</span>
                 <a href="#" class="hover:text-amber-400 transition-colors">Direct Google Sheet Access</a>
             </div>
         </footer>
@@ -406,7 +494,11 @@
             viewMode: "desktop", // Desktop or Mobile
             refreshTimer: REFRESH_INTERVAL_SEC,
             isOffline: false,
-            initialLoadComplete: false
+            initialLoadComplete: false,
+            rankings: {
+                division: [],
+                subdivision: []
+            }
         };
         let dataSourceLabel = "Live Google Sheet";
 
@@ -435,8 +527,6 @@
             applyTheme();
             applyViewModeUI();
             await performDataRefresh();
-            
-            // Set intervals and timer engine
             startRefreshTimer();
         };
 
@@ -447,7 +537,6 @@
             state.officeSearch = localStorage.getItem("vr_office_search") || "";
             document.getElementById("office-search").value = state.officeSearch;
             
-            // Dropdown filters restoration
             const storedFilters = localStorage.getItem("vr_filters");
             if (storedFilters) {
                 try {
@@ -457,7 +546,6 @@
                 }
             }
 
-            // Pivot Table expansions preservation
             const storedExpands = localStorage.getItem("vr_expanded_nodes");
             if (storedExpands) {
                 try {
@@ -498,7 +586,7 @@
             state.viewMode = mode;
             applyViewModeUI();
             savePreferences();
-            renderDashboard(); // Re-render visuals instantly
+            renderDashboard();
         }
 
         function applyViewModeUI() {
@@ -534,13 +622,11 @@
         // Remote fetch interface with fallback failover mechanism
         async function performDataRefresh() {
             try {
-                // Fetch direct exported CSV
                 const response = await fetch(SPREADSHEET_URL);
                 if (!response.ok) throw new Error("Server responded with standard fetch error status");
                 
                 const csvText = await response.text();
                 
-                // Parse CSV with PapaParse dynamically
                 Papa.parse(csvText, {
                     header: true,
                     skipEmptyLines: true,
@@ -568,7 +654,6 @@
             state.isOffline = true;
             triggerOfflineHUD();
             
-            // Try reading from cache if first load failed entirely
             if (state.rawRows.length === 0) {
                 const cache = localStorage.getItem("vr_cached_rows");
                 if (cache) {
@@ -597,14 +682,10 @@
 
         // Process data pipelines
         function processRawData(rows) {
-            // High-perf index mapping and cleansing
             state.rawRows = rows.map(r => {
-                // Convert values cleanly to correct standard types
                 const clean = {};
                 for (let k in r) {
                     const val = r[k] !== null && r[k] !== undefined ? String(r[k]).trim() : "";
-                    
-                    // Specific numeric parsing to ensure CELC, POSA_Linkage, etc., sum correctly exactly once
                     if (NUMERIC_KEYS.includes(k)) {
                         const parsedNum = Number(val.replace(/,/g, ''));
                         clean[k] = Number.isFinite(parsedNum) ? parsedNum : 0;
@@ -615,31 +696,23 @@
                 return clean;
             });
 
-            // Cache data in localstorage for offline boots
             localStorage.setItem("vr_cached_rows", JSON.stringify(state.rawRows));
 
-            // Extract unique sorted Milestones for dynamic pivot columns
             const milestonesSet = new Set();
             state.rawRows.forEach(r => {
                 if (r[HEADERS.Milestone]) milestonesSet.add(r[HEADERS.Milestone]);
             });
             state.uniqueMilestones = Array.from(milestonesSet).sort();
 
-            // Build hierarchical tree cache representation
             buildHierarchyIndex();
-
-            // Re-apply & validate cascading filter options
             hydrateFilters();
 
-            // Set dynamic timestamps
             const now = new Date();
             document.getElementById("sync-timestamp").innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-            // Final render pass
             filterAndRender();
         }
 
-        // Build hierarchical indexes dynamically to avoid traversing lists repeatedly
         function buildHierarchyIndex() {
             state.hierarchy = {};
             state.rawRows.forEach(row => {
@@ -660,7 +733,6 @@
             });
         }
 
-        // Populate and dynamic state transition of Cascading Filter Options
         function hydrateFilters() {
             const selDiv = document.getElementById("filter-division");
             const selSub = document.getElementById("filter-subdivision");
@@ -668,19 +740,16 @@
             const selBO = document.getElementById("filter-bo");
             const selMilestone = document.getElementById("filter-milestone");
 
-            // Save old states
             const oldDiv = state.filters.division;
             const oldSub = state.filters.subdivision;
             const oldSO = state.filters.so;
             const oldBO = state.filters.bo;
             const oldMilestone = state.filters.milestone || "ALL";
 
-            // 1. Divisions Populate
             const divs = Object.keys(state.hierarchy).sort();
             selDiv.innerHTML = `<option value="ALL">ALL Divisions</option>` + 
                 divs.map(d => `<option value="${d}" ${d === oldDiv ? 'selected' : ''}>${d}</option>`).join("");
 
-            // 2. Validate current filter state based on active selections
             if (oldDiv === "ALL" || !state.hierarchy[oldDiv]) {
                 state.filters.subdivision = "ALL";
                 state.filters.so = "ALL";
@@ -693,7 +762,6 @@
                 selSO.innerHTML = `<option value="ALL">ALL SO Names</option>`;
                 selBO.innerHTML = `<option value="ALL">ALL BO Names</option>`;
             } else {
-                // Division active, populate subdivisions
                 selSub.disabled = false;
                 const subdivs = Object.keys(state.hierarchy[oldDiv]).sort();
                 selSub.innerHTML = `<option value="ALL">ALL Subdivisions</option>` + 
@@ -707,7 +775,6 @@
                     selSO.innerHTML = `<option value="ALL">ALL SO Names</option>`;
                     selBO.innerHTML = `<option value="ALL">ALL BO Names</option>`;
                 } else {
-                    // Subdivision active, populate SOs
                     selSO.disabled = false;
                     const sos = Object.keys(state.hierarchy[oldDiv][oldSub]).sort();
                     selSO.innerHTML = `<option value="ALL">ALL SO Names</option>` + 
@@ -718,7 +785,6 @@
                         selBO.disabled = true;
                         selBO.innerHTML = `<option value="ALL">ALL BO Names</option>`;
                     } else {
-                        // SO active, populate BOs
                         selBO.disabled = false;
                         const bos = Array.from(state.hierarchy[oldDiv][oldSub][oldSO]).sort();
                         selBO.innerHTML = `<option value="ALL">ALL BO Names</option>` + 
@@ -735,7 +801,6 @@
             savePreferences();
         }
 
-        // Trigger filter cascades dynamically when selections occur
         function onFilterChange(level) {
             const selDiv = document.getElementById("filter-division").value;
             const selSub = document.getElementById("filter-subdivision").value;
@@ -761,6 +826,31 @@
                 state.filters.milestone = selMilestone;
             }
 
+            hydrateFilters();
+            filterAndRender();
+        }
+
+        // Quick drill-down helper triggered by clicking a row in the ranking tables
+        function filterFromRanking(level, division, subdivision) {
+            if (level === 'division') {
+                if (state.filters.division === division && state.filters.subdivision === "ALL") {
+                    state.filters.division = "ALL";
+                } else {
+                    state.filters.division = division;
+                    state.filters.subdivision = "ALL";
+                    state.filters.so = "ALL";
+                    state.filters.bo = "ALL";
+                }
+            } else if (level === 'subdivision') {
+                if (state.filters.division === division && state.filters.subdivision === subdivision) {
+                    state.filters.subdivision = "ALL";
+                } else {
+                    state.filters.division = division;
+                    state.filters.subdivision = subdivision;
+                    state.filters.so = "ALL";
+                    state.filters.bo = "ALL";
+                }
+            }
             hydrateFilters();
             filterAndRender();
         }
@@ -811,7 +901,7 @@
         function renderFilterStatus() {
             const context = document.getElementById("filter-context");
             const chips = document.getElementById("active-filter-chips");
-            context.textContent = `${state.filteredRows.length.toLocaleString("en-IN")} of ${state.rawRows.length.toLocaleString("en-IN")} records Â· ${dataSourceLabel}`;
+            context.textContent = `${state.filteredRows.length.toLocaleString("en-IN")} of ${state.rawRows.length.toLocaleString("en-IN")} records · ${dataSourceLabel}`;
             chips.replaceChildren();
             const labels = { division: "Division", subdivision: "Sub-Division", so: "SO", bo: "BO", milestone: "Period" };
             const active = Object.entries(state.filters)
@@ -822,14 +912,13 @@
                 const chip = document.createElement("button");
                 chip.type = "button";
                 chip.className = "rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold hover:bg-amber-400/20";
-                chip.textContent = `${label} Ã—`;
+                chip.textContent = `${label} ×`;
                 chip.setAttribute("aria-label", `Clear ${label}`);
                 chip.onclick = () => clearActiveFilter(key);
                 chips.appendChild(chip);
             });
         }
 
-        // Main logical data reduction pass
         function filterAndRender() {
             const f = state.filters;
             const query = state.officeSearch.trim().toLocaleLowerCase();
@@ -847,24 +936,21 @@
             renderDashboard();
         }
 
-        // High Perf Composite Rendering Logic (Updates specific components with virtualized states)
         function renderDashboard() {
-            // Save scroll positions safely
             const container = document.getElementById("pivot-table-container");
             const scrollTop = container ? container.scrollTop : 0;
             const scrollLeft = container ? container.scrollLeft : 0;
 
             renderKPICards();
+            renderAverageConnectionRankings();
             renderPivotMatrixTable();
 
-            // Restore Scroll states securely after layout changes
             if (container) {
                 container.scrollTop = scrollTop;
                 container.scrollLeft = scrollLeft;
             }
         }
 
-        // Numeric formatter utility
         function formatVal(val) {
             if (typeof val === 'number') {
                 return val.toLocaleString('en-IN');
@@ -872,11 +958,25 @@
             return val || '0';
         }
 
-        // Dynamic KPI rendering engines
+        function formatAvg(val) {
+            if (typeof val === 'number' && Number.isFinite(val)) {
+                return val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            return '0.00';
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
         function renderKPICards() {
             const rows = state.filteredRows;
             
-            // Work Done Accumulators
             let metricsDone = {
                 POSB_NetAddition: 0,
                 TD_NetAddition: 0,
@@ -892,7 +992,6 @@
                 Milestone: "Aggregate"
             };
 
-            // Work Pending Accumulators
             let metricsPending = {
                 Pending_POSB_NetAddition: 0,
                 Pending_TD_NetAddition: 0,
@@ -904,7 +1003,6 @@
                 Pending_RPLI: 0
             };
 
-            // Compute summations instantly
             rows.forEach(r => {
                 for (let k in metricsDone) {
                     if (k !== "Milestone" && r[k] !== undefined) metricsDone[k] += r[k];
@@ -914,7 +1012,6 @@
                 }
             });
 
-            // Specific BO Milestone processing rule: Show actual milestone only when exactly one BO is selected
             if (state.filters.milestone !== "ALL") {
                 metricsDone.Milestone = state.filters.milestone;
             } else if (state.filters.bo !== "ALL") {
@@ -923,7 +1020,6 @@
                 metricsDone.Milestone = "Aggregate";
             }
 
-            // Definitions mapping metrics to icons & premium color gradients
             const configDone = [
                 { key: "POSB_NetAddition", title: "POSB Net Addition", icon: "fa-folder-plus", col: "from-blue-600 via-indigo-600 to-indigo-800", shadow: "shadow-indigo-500/10" },
                 { key: "TD_NetAddition", title: "TD Net Addition", icon: "fa-calendar-check", col: "from-emerald-500 via-teal-600 to-teal-800", shadow: "shadow-emerald-500/10" },
@@ -960,7 +1056,6 @@
                 RPLI: "Pending_RPLI"
             };
 
-            // Render Work Done Elements
             const gridDone = document.getElementById("kpi-grid-done");
             gridDone.innerHTML = configDone.map(c => {
                 const isLit = c.literal === true;
@@ -999,7 +1094,6 @@
                 `;
             }).join("");
 
-            // Render Work Pending Elements
             const gridPending = document.getElementById("kpi-grid-pending");
             gridPending.innerHTML = configPending.map(c => {
                 const valueRaw = metricsPending[c.key];
@@ -1025,6 +1119,175 @@
             }).join("");
         }
 
+        // Division-wise & Sub-Division-wise Ranking Engine (Average Connections = Total Connections / Records)
+        function renderAverageConnectionRankings() {
+            const rows = state.filteredRows;
+            const divTbody = document.getElementById("division-ranking-tbody");
+            const subTbody = document.getElementById("subdivision-ranking-tbody");
+            const divSubLabel = document.getElementById("division-rank-subtitle");
+            const subSubLabel = document.getElementById("subdivision-rank-subtitle");
+
+            if (!rows.length) {
+                state.rankings = { division: [], subdivision: [] };
+                divSubLabel.textContent = "0 divisions in current filter";
+                subSubLabel.textContent = "0 sub-divisions in current filter";
+                const emptyMarkup = `<tr><td colspan="5" class="p-8 text-center opacity-60">No matching records for current filters.</td></tr>`;
+                divTbody.innerHTML = emptyMarkup;
+                subTbody.innerHTML = emptyMarkup;
+                return;
+            }
+
+            const divMap = new Map();
+            const subMap = new Map();
+
+            rows.forEach(row => {
+                const div = row[HEADERS.Division] || "Unknown Division";
+                const sub = row[HEADERS.SubDivision] || "Unknown Sub-Division";
+                const conn = Number(row.Connections) || 0;
+
+                // Division accumulator
+                if (!divMap.has(div)) {
+                    divMap.set(div, { division: div, count: 0, totalConnections: 0 });
+                }
+                const dEntry = divMap.get(div);
+                dEntry.count += 1;
+                dEntry.totalConnections += conn;
+
+                // Sub-Division accumulator (keyed by Division + Sub-Division to avoid name collisions)
+                const subKey = `${div}|||${sub}`;
+                if (!subMap.has(subKey)) {
+                    subMap.set(subKey, { division: div, subdivision: sub, count: 0, totalConnections: 0 });
+                }
+                const sEntry = subMap.get(subKey);
+                sEntry.count += 1;
+                sEntry.totalConnections += conn;
+            });
+
+            // Sort by Average Connections descending, then Total Connections descending, then Name ascending
+            const sortByAvg = (a, b) => {
+                if (Math.abs(b.avgConnections - a.avgConnections) > 1e-9) {
+                    return b.avgConnections - a.avgConnections;
+                }
+                if (b.totalConnections !== a.totalConnections) {
+                    return b.totalConnections - a.totalConnections;
+                }
+                return (a.subdivision || a.division).localeCompare(b.subdivision || b.division);
+            };
+
+            const divList = Array.from(divMap.values())
+                .map(item => ({
+                    ...item,
+                    avgConnections: item.count > 0 ? item.totalConnections / item.count : 0
+                }))
+                .sort(sortByAvg)
+                .map((item, idx) => ({ rank: idx + 1, ...item }));
+
+            const subList = Array.from(subMap.values())
+                .map(item => ({
+                    ...item,
+                    avgConnections: item.count > 0 ? item.totalConnections / item.count : 0
+                }))
+                .sort(sortByAvg)
+                .map((item, idx) => ({ rank: idx + 1, ...item }));
+
+            state.rankings = { division: divList, subdivision: subList };
+
+            const overallTotalConn = rows.reduce((sum, r) => sum + (Number(r.Connections) || 0), 0);
+            const overallAvg = overallTotalConn / rows.length;
+
+            divSubLabel.textContent = `${divList.length} Division${divList.length === 1 ? '' : 's'} · Overall Avg: ${formatAvg(overallAvg)}`;
+            subSubLabel.textContent = `${subList.length} Sub-Division${subList.length === 1 ? '' : 's'} · Overall Avg: ${formatAvg(overallAvg)}`;
+
+            const getRankBadge = (rank) => {
+                if (rank === 1) return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400/20 text-amber-400 border border-amber-400/40 font-black text-[11px]" title="Rank #1">1</span>`;
+                if (rank === 2) return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-300/20 text-slate-300 border border-slate-300/40 font-black text-[11px]" title="Rank #2">2</span>`;
+                if (rank === 3) return `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-400/20 text-orange-400 border border-orange-400/40 font-black text-[11px]" title="Rank #3">3</span>`;
+                return `<span class="font-mono font-bold opacity-70">#${rank}</span>`;
+            };
+
+            const maxDivAvg = divList.length > 0 ? Math.max(divList[0].avgConnections, 0.01) : 1;
+            divTbody.innerHTML = divList.map(item => {
+                const pct = Math.min(100, Math.round((item.avgConnections / maxDivAvg) * 100));
+                const isSelected = state.filters.division === item.division && state.filters.subdivision === "ALL";
+                return `
+                    <tr class="border-b border-white/5 hover:bg-amber-500/10 transition-colors cursor-pointer ${isSelected ? 'bg-amber-500/15' : ''}"
+                        data-level="division"
+                        data-division="${escapeHTML(item.division)}"
+                        onclick="handleRankingRowClick(this)"
+                        title="Click to filter dashboard by ${escapeHTML(item.division)}">
+                        <td class="p-3 text-center">${getRankBadge(item.rank)}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-gold truncate max-w-[200px]" title="${escapeHTML(item.division)}">${escapeHTML(item.division)}</div>
+                            <div class="mt-1.5 h-1.5 w-full max-w-[160px] rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400" style="width:${pct}%"></div>
+                            </div>
+                        </td>
+                        <td class="p-3 text-right font-mono opacity-80">${formatVal(item.count)}</td>
+                        <td class="p-3 text-right font-semibold">${formatVal(item.totalConnections)}</td>
+                        <td class="p-3 text-right font-black text-gold text-sm">${formatAvg(item.avgConnections)}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            const maxSubAvg = subList.length > 0 ? Math.max(subList[0].avgConnections, 0.01) : 1;
+            subTbody.innerHTML = subList.map(item => {
+                const pct = Math.min(100, Math.round((item.avgConnections / maxSubAvg) * 100));
+                const isSelected = state.filters.division === item.division && state.filters.subdivision === item.subdivision;
+                return `
+                    <tr class="border-b border-white/5 hover:bg-emerald-500/10 transition-colors cursor-pointer ${isSelected ? 'bg-emerald-500/15' : ''}"
+                        data-level="subdivision"
+                        data-division="${escapeHTML(item.division)}"
+                        data-subdivision="${escapeHTML(item.subdivision)}"
+                        onclick="handleRankingRowClick(this)"
+                        title="Click to filter dashboard by ${escapeHTML(item.subdivision)} (${escapeHTML(item.division)})">
+                        <td class="p-3 text-center">${getRankBadge(item.rank)}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-emerald-400 truncate max-w-[200px]" title="${escapeHTML(item.subdivision)}">${escapeHTML(item.subdivision)}</div>
+                            <div class="text-[10px] opacity-60 truncate max-w-[200px]">${escapeHTML(item.division)}</div>
+                            <div class="mt-1 h-1.5 w-full max-w-[160px] rounded-full bg-white/10 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width:${pct}%"></div>
+                            </div>
+                        </td>
+                        <td class="p-3 text-right font-mono opacity-80">${formatVal(item.count)}</td>
+                        <td class="p-3 text-right font-semibold">${formatVal(item.totalConnections)}</td>
+                        <td class="p-3 text-right font-black text-emerald-400 text-sm">${formatAvg(item.avgConnections)}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function handleRankingRowClick(tr) {
+            const level = tr.getAttribute("data-level");
+            const division = tr.getAttribute("data-division");
+            const subdivision = tr.getAttribute("data-subdivision");
+            filterFromRanking(level, division, subdivision);
+        }
+
+        function exportRankingSheet(type) {
+            if (type === 'division') {
+                const data = state.rankings.division.map(item => ({
+                    Rank: item.rank,
+                    Division: item.division,
+                    "BOs / Records": item.count,
+                    "Total Connections": item.totalConnections,
+                    "Average Connections": Number(item.avgConnections.toFixed(2))
+                }));
+                if (!data.length) return alert("No division ranking data available to export.");
+                triggerXLSXWriter(data, "Ajmer_Division_Avg_Connections_Ranking");
+            } else {
+                const data = state.rankings.subdivision.map(item => ({
+                    Rank: item.rank,
+                    "Sub-Division": item.subdivision,
+                    Division: item.division,
+                    "BOs / Records": item.count,
+                    "Total Connections": item.totalConnections,
+                    "Average Connections": Number(item.avgConnections.toFixed(2))
+                }));
+                if (!data.length) return alert("No sub-division ranking data available to export.");
+                triggerXLSXWriter(data, "Ajmer_SubDivision_Avg_Connections_Ranking");
+            }
+        }
+
         // Expanded/Collapsed node control routines
         function togglePivotNode(nodeId) {
             if (state.expandedNodes.has(nodeId)) {
@@ -1037,7 +1300,6 @@
         }
 
         function expandAllPivotNodes() {
-            // Find all unique hierarchical combinations
             const nodes = new Set();
             state.filteredRows.forEach(row => {
                 const d = row[HEADERS.Division];
@@ -1064,7 +1326,6 @@
             const tbody = document.getElementById("pivot-tbody");
             const cols = state.filters.milestone === "ALL" ? state.uniqueMilestones : [state.filters.milestone];
 
-            // Generate Columns Header UI elements
             let headerHTML = `
                 <tr class="sticky-header">
                     <th class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 w-[300px] min-w-[300px] text-[10px] uppercase font-black tracking-wider">Office Hierarchy</th>
@@ -1080,13 +1341,11 @@
                 return;
             }
 
-            // Group filtered records to represent rollups recursively in JavaScript heap memory
             const tree = {};
-            const totalRow = {}; // Column Totals accumulator
+            const totalRow = {};
             cols.forEach(c => totalRow[c] = 0);
             let grandTotal = 0;
 
-            // Map each row to localized nodes
             state.filteredRows.forEach(row => {
                 const d = row[HEADERS.Division] || "Unknown Division";
                 const sd = row[HEADERS.SubDivision] || "Unknown Subdivision";
@@ -1110,7 +1369,6 @@
                 tree[d].sub[sd].so[so].count++;
             });
 
-            // Iterate tree components to create physical row structures
             let bodyHTML = "";
             const divs = Object.keys(tree).sort();
 
@@ -1119,11 +1377,10 @@
                 const divExpanded = state.expandedNodes.has(d);
                 const hasSub = Object.keys(divNode.sub).length > 0;
                 
-                // Division Row
                 bodyHTML += `
                     <tr class="border-b border-white/5 hover:bg-white/5 transition-colors group">
                         <td class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 font-bold flex items-center gap-2 cursor-pointer text-gold" onclick="togglePivotNode('${d}')">
-                            <span class="text-amber-500 font-mono text-[10px]">${divExpanded ? 'â–¼' : 'â–¶'}</span>
+                            <span class="text-amber-500 font-mono text-[10px]">${divExpanded ? '▼' : '▶'}</span>
                             <span class="truncate max-w-[220px]" title="${d}">${d}</span>
                         </td>
                 `;
@@ -1133,7 +1390,6 @@
                 });
                 bodyHTML += `<td class="p-3 text-center font-black text-gold hover:bg-amber-500/15 cursor-pointer" onclick="exportPivotSlice('division', '${d}')">${divNode.count}</td></tr>`;
 
-                // Subdivisions expansion rendering block
                 if (divExpanded && hasSub) {
                     const sds = Object.keys(divNode.sub).sort();
                     sds.forEach(sd => {
@@ -1145,7 +1401,7 @@
                         bodyHTML += `
                             <tr class="border-b border-white/5 hover:bg-white/5 transition-colors bg-white/5 row-anim">
                                 <td class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 font-bold flex items-center gap-2 cursor-pointer text-emerald-400 pl-8" onclick="togglePivotNode('${subKey}')">
-                                    <span class="text-emerald-500 font-mono text-[10px]">${subExpanded ? 'â–¼' : 'â–¶'}</span>
+                                    <span class="text-emerald-500 font-mono text-[10px]">${subExpanded ? '▼' : '▶'}</span>
                                     <span class="truncate max-w-[200px]" title="${sd}">${sd}</span>
                                 </td>
                         `;
@@ -1155,7 +1411,6 @@
                         });
                         bodyHTML += `<td class="p-3 text-center font-bold text-emerald-400 hover:bg-emerald-500/15 cursor-pointer" onclick="exportPivotSlice('subdivision', '${d}|${sd}')">${subNode.count}</td></tr>`;
 
-                        // SO names rendering block
                         if (subExpanded && hasSO) {
                             const sos = Object.keys(subNode.so).sort();
                             sos.forEach(so => {
@@ -1163,7 +1418,7 @@
                                 bodyHTML += `
                                     <tr class="border-b border-white/5 hover:bg-white/5 transition-colors bg-white/10 text-[11px] row-anim">
                                         <td class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 font-medium text-sky-400 pl-14 truncate max-w-[240px]" title="${so}">
-                                            <span class="text-sky-500 mr-1.5">â€¢</span>
+                                            <span class="text-sky-500 mr-1.5">&bull;</span>
                                             <span>${so}</span>
                                         </td>
                                 `;
@@ -1178,7 +1433,6 @@
                 }
             });
 
-            // Master Bottom Total aggregation row
             let totalRowHTML = `
                 <tr class="font-black bg-black/35 sticky-header">
                     <td class="p-3 sticky-col-0 sticky-col-bg border-r border-white/10 text-gold uppercase text-[10px]">TOTAL</td>
@@ -1192,7 +1446,6 @@
             tbody.innerHTML = bodyHTML;
         }
 
-        // Slice data in-memory dynamically based on interactions and dispatch as customized Excel binaries
         function exportPivotSlice(type, param1, param2) {
             let slice = [];
             let fileName = "Ajmer_Filtered_Export";
@@ -1241,12 +1494,10 @@
             triggerXLSXWriter(slice, fileName);
         }
 
-        // Trigger download of complete unmodified Raw Data Sheet
         function triggerRawDataDownload() {
             triggerXLSXWriter(state.rawRows, "Ajmer_Region_Raw_Data");
         }
 
-        // SheetJS dynamic client-side Excel workbook export engine
         function triggerXLSXWriter(jsonData, baseName) {
             const now = new Date();
             const year = now.getFullYear();
@@ -1256,12 +1507,10 @@
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const formattedTime = `${year}${month}${day}_${hours}${minutes}`;
 
-            // Generate structured Sheet data
             const worksheet = XLSX.utils.json_to_sheet(jsonData);
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "Records");
 
-            // Auto-align Column Widths
             const colWidths = [];
             jsonData.forEach(row => {
                 Object.keys(row).forEach((key, colIndex) => {
@@ -1272,7 +1521,6 @@
             });
             worksheet["!cols"] = colWidths.map(w => ({ w: w + 3 }));
 
-            // Download file payload
             const fileName = `${baseName}_${formattedTime}.xlsx`;
             XLSX.writeFile(workbook, fileName);
         }
