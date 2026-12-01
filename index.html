@@ -181,11 +181,11 @@
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.2);
         }
         .theme-sunrise .ios-dock {
-            background: rgba(255, 255, 255, 0.76);
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(20px) saturate(175%);
             -webkit-backdrop-filter: blur(20px) saturate(175%);
-            border: 1px solid rgba(230, 81, 0, 0.18);
-            box-shadow: 0 8px 24px rgba(230, 81, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(15, 23, 42, 0.10);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
         .dock-pill {
             transition: transform 0.28s var(--ios-spring), background-color 0.25s ease, color 0.25s ease;
@@ -233,8 +233,8 @@
         .theme-sunrise .liquid-spotlight::before {
             background: radial-gradient(
                 280px circle at var(--mouse-x) var(--mouse-y),
-                rgba(255, 255, 255, 0.65),
-                rgba(255, 145, 0, 0.10) 45%,
+                rgba(255, 255, 255, 0.75),
+                rgba(234, 88, 12, 0.08) 45%,
                 transparent 75%
             );
         }
@@ -265,45 +265,46 @@
             box-shadow: inset 3px 0 0 #ffd60a;
         }
         .theme-sunrise .rank-row:hover {
-            background: rgba(255, 145, 0, 0.10);
+            background: rgba(234, 88, 12, 0.07);
             transform: translateX(4px);
-            box-shadow: inset 3px 0 0 #e65100;
+            box-shadow: inset 3px 0 0 #c2410c;
         }
 
         /* =========================================================
-           PREMIUM SUNRISE LIQUID GLASS THEME
+           WHITE LIQUID GLASS BRIGHT THEME (#ffffff)
            ========================================================= */
         .theme-sunrise {
-            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 50%, #fbe9e7 100%);
-            color: #3e2723;
+            background-color: #ffffff;
+            color: #0f172a;
         }
         .theme-sunrise .glass-panel {
-            background: rgba(255, 255, 255, 0.62);
+            background: rgba(248, 250, 252, 0.78);
             backdrop-filter: blur(24px) saturate(175%);
             -webkit-backdrop-filter: blur(24px) saturate(175%);
-            border: 1px solid rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(15, 23, 42, 0.09);
             box-shadow:
-                0 12px 36px rgba(230, 81, 0, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+                0 10px 30px rgba(15, 23, 42, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
         .theme-sunrise .glass-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 243, 224, 0.58) 100%);
+            background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(20px) saturate(170%);
             -webkit-backdrop-filter: blur(20px) saturate(170%);
-            border: 1px solid rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(15, 23, 42, 0.09);
             box-shadow:
-                0 6px 20px rgba(230, 81, 0, 0.06),
-                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+                0 6px 20px rgba(15, 23, 42, 0.04),
+                inset 0 1px 0 rgba(255, 255, 255, 1);
         }
         .theme-sunrise .glass-card:hover {
             transform: translateY(-5px) scale(1.022);
-            border-color: #ff9100;
+            background: #ffffff;
+            border-color: #ea580c;
             box-shadow:
-                0 16px 32px rgba(230, 81, 0, 0.16),
-                0 0 18px rgba(255, 145, 0, 0.22),
+                0 16px 32px rgba(15, 23, 42, 0.10),
+                0 0 18px rgba(234, 88, 12, 0.14),
                 inset 0 1px 0 rgba(255, 255, 255, 1);
         }
-        .theme-sunrise .text-gold { color: #e65100; }
+        .theme-sunrise .text-gold { color: #c2410c; }
         .theme-sunrise .text-emerald-400 { color: #047857; }
         .theme-sunrise .text-rose-400 { color: #be123c; }
         .theme-sunrise .text-sky-400 { color: #0369a1; }
@@ -313,31 +314,38 @@
         .theme-sunrise [class~="hover:text-emerald-400"]:hover { color: #065f46; }
         .theme-sunrise [class~="hover:text-sky-400"]:hover { color: #075985; }
         .theme-sunrise .ios-control {
-            color: #3e2723;
+            color: #0f172a;
             color-scheme: light;
-            background-color: rgba(255, 255, 255, 0.82);
-            border: 1px solid rgba(230, 81, 0, 0.25);
+            background-color: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
         }
         .theme-sunrise .ios-control:hover:not(:disabled) {
             transform: translateY(-2px);
-            border-color: #ff9100;
-            box-shadow: 0 8px 20px rgba(230, 81, 0, 0.14);
+            border-color: #ea580c;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
         }
         .theme-sunrise .ios-control option {
-            color: #3e2723;
-            background-color: #fff8ef;
+            color: #0f172a;
+            background-color: #ffffff;
         }
-        .theme-sunrise .ios-control:disabled { opacity: 0.75; }
-        .theme-sunrise .glass-panel label { color: #5d4037; opacity: 1; }
+        .theme-sunrise .ios-control:disabled { opacity: 0.65; }
+        .theme-sunrise .glass-panel label { color: #334155; opacity: 1; }
         .theme-sunrise .btn-primary {
-            background: linear-gradient(135deg, #fffbf7 0%, #ffe0b2 100%);
-            border: 1px solid rgba(230, 81, 0, 0.22);
-            color: #4e342e;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1);
+            color: #0f172a;
         }
         .theme-sunrise .btn-primary:hover {
             transform: translateY(-2px) scale(1.03);
-            border-color: #ff9100;
-            box-shadow: 0 8px 18px rgba(255, 145, 0, 0.25);
+            border-color: #ea580c;
+            background: #ffffff;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10);
+        }
+        .theme-sunrise .bg-black\/30,
+        .theme-sunrise .bg-black\/35 {
+            background-color: rgba(248, 250, 252, 0.85);
         }
 
         /* Mobile Simulator Frame when Mobile View is Active on Desktop */
@@ -352,8 +360,8 @@
             margin-bottom: 2rem;
         }
         .theme-sunrise .mobile-preview-frame {
-            border-color: rgba(230, 81, 0, 0.25);
-            box-shadow: 0 25px 60px rgba(230, 81, 0, 0.18);
+            border-color: rgba(15, 23, 42, 0.16);
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.12);
         }
 
         /* Slide-Over Drawer & Spotlight Modal Surfaces */
@@ -365,11 +373,11 @@
             box-shadow: -24px 0 60px rgba(0, 0, 0, 0.95);
         }
         .theme-sunrise .ios-sheet {
-            background: linear-gradient(165deg, rgba(255, 251, 247, 0.94) 0%, rgba(255, 236, 210, 0.96) 100%);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(32px) saturate(180%);
             -webkit-backdrop-filter: blur(32px) saturate(180%);
-            border-left: 1px solid rgba(230, 81, 0, 0.22);
-            box-shadow: -20px 0 50px rgba(230, 81, 0, 0.18);
+            border-left: 1px solid rgba(15, 23, 42, 0.12);
+            box-shadow: -20px 0 50px rgba(15, 23, 42, 0.12);
         }
 
         /* Premium Custom Scrollbars */
@@ -377,8 +385,8 @@
         ::-webkit-scrollbar-track { background: transparent; }
         .theme-dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
         .theme-dark ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
-        .theme-sunrise ::-webkit-scrollbar-thumb { background: rgba(230, 81, 0, 0.18); border-radius: 999px; }
-        .theme-sunrise ::-webkit-scrollbar-thumb:hover { background: rgba(230, 81, 0, 0.35); }
+        .theme-sunrise ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.15); border-radius: 999px; }
+        .theme-sunrise ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.28); }
 
         @keyframes shimmer {
             0% { background-position: -200% 0; }
@@ -390,12 +398,12 @@
             animation: shimmer 3s infinite;
         }
         .theme-sunrise .shimmer-bg {
-            background: linear-gradient(90deg, rgba(230,81,0,0) 0%, rgba(230,81,0,0.05) 50%, rgba(230,81,0,0) 100%);
+            background: linear-gradient(90deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.03) 50%, rgba(15,23,42,0) 100%);
             background-size: 200% 100%;
             animation: shimmer 3s infinite;
         }
 
-        /* Pivot Matrix Unified Row Headers (AMOLED Frosted) */
+        /* Pivot Matrix Unified Row Headers */
         .sticky-col-0 { position: sticky; left: 0; z-index: 10; }
         .theme-dark .sticky-header {
             background: rgba(10, 10, 13, 0.92);
@@ -404,14 +412,14 @@
             border-bottom: 1px solid rgba(255,255,255,0.12);
         }
         .theme-sunrise .sticky-header {
-            background: rgba(255, 224, 178, 0.92);
+            background: rgba(241, 245, 249, 0.95);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(230,81,0,0.2);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.12);
         }
 
         .theme-dark .sticky-col-bg { background: #070709; }
-        .theme-sunrise .sticky-col-bg { background: #fff4e2; }
+        .theme-sunrise .sticky-col-bg { background: #f8fafc; }
 
         @keyframes fadeInNode {
             from { opacity: 0; transform: translateY(-4px); }
@@ -496,7 +504,7 @@
 
                 <!-- iOS Segmented Control Pill (Theme / View Mode) -->
                 <div class="flex items-center bg-white/[0.05] backdrop-blur-xl rounded-2xl p-1 border border-white/12 shadow-inner">
-                    <button onclick="toggleTheme()" class="p-2.5 rounded-xl text-base hover:bg-white/15 hover:scale-105 active:scale-95 transition-all" title="Toggle AMOLED Black / Sunrise Theme">
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-xl text-base hover:bg-white/15 hover:scale-105 active:scale-95 transition-all" title="Toggle AMOLED Black / White Theme">
                         <i id="theme-icon" class="fas fa-sun text-amber-400"></i>
                     </button>
                     <div class="h-6 w-[1px] bg-white/15 mx-1"></div>
